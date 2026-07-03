@@ -1,0 +1,15 @@
+import mongoose from "mongoose";
+
+const userSchema = new mongoose.Schema({
+  drname: String,
+  specialization: String,
+  email: { type: String, unique: true },
+  password: String,
+  role: {
+    type: String,
+    enum: ["doctor", "patient"],
+    required: true,
+  },
+});
+
+export default mongoose.model("User", userSchema);
