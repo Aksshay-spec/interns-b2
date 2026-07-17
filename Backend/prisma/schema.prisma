@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum Role {
+  SUPERADMIN
+  DOCTOR
+  PATIENT
+}
+
+model User {
+  id         Int         @id @default(autoincrement())
+  name       String
+  email      String      @unique
+  password   String
+  role       Role
+  phone      String?
+  createdAt  DateTime    @default(now())
+  doctor     Doctor?
+  patient    Patient?
+  superAdmin SuperAdmin?
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement())
+  age          Int
+  gender       String
+  appointments Appointment[]
+  userId       Int           @unique
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Doctor {
+  id                Int           @id @default(autoincrement())
+  clinicName        String
+  specialization    String
+  experience        Int
+  fee               Int
+  medicalConditions String[]
+  schedule          Json?
+  appointments      Appointment[]
+  userId            Int           @unique
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SuperAdmin {
+  id     Int  @id @default(autoincrement())
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Appointment {
+  id String @id @default(uuid())
+
+  doctorId Int
+  doctor   Doctor @relation(fields: [doctorId], references: [id])
+
+  patientId Int
+  patient   Patient @relation(fields: [patientId], references: [id])
+
+  date      DateTime
+  time      String
+  reason    String?
+  status    AppointmentStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+
+  @@unique([doctorId, date, time])
+}
